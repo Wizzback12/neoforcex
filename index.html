@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071b17">
+<title>MintStore — Marketplace</title>
+<style>
+:root{--bg:#071b17;--panel:rgba(19,48,41,.72);--line:rgba(190,255,229,.14);--mint:#78f0c0;--mint2:#b5ffe0;--muted:#a8c6bb;--text:#effff8;--danger:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#174c3c 0,transparent 35%),radial-gradient(circle at 100% 20%,#153c35 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:1180px;margin:auto;padding:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0 24px}.brand{font-weight:900;font-size:22px;letter-spacing:.4px}.brand span{color:var(--mint)}.top-actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--text);padding:11px 15px;border-radius:14px;font-weight:700}.btn.primary{background:linear-gradient(135deg,#8cf4c8,#4ac99a);color:#05251b;border:0}.btn:hover{filter:brightness(1.12)}
+.hero{border:1px solid var(--line);border-radius:26px;padding:30px;background:linear-gradient(115deg,rgba(98,231,177,.17),rgba(255,255,255,.035));box-shadow:0 18px 55px #0004;display:flex;justify-content:space-between;align-items:center;gap:20px}.hero h1{font-size:clamp(28px,5vw,48px);line-height:1.04;margin:0 0 12px}.hero p{color:var(--muted);margin:0;max-width:570px;line-height:1.6}.hero-mark{font-size:64px;filter:drop-shadow(0 0 24px #78f0c077)}
+.toolbar{display:flex;gap:10px;margin:24px 0 16px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}.field{width:100%;background:#071c17;color:var(--text);border:1px solid var(--line);padding:12px 13px;border-radius:13px;outline:none}.field:focus{border-color:var(--mint)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:18px 0}.section-head h2{font-size:20px;margin:0}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.card{overflow:hidden;border:1px solid var(--line);background:var(--panel);border-radius:20px;box-shadow:0 12px 35px #0003}.photo{height:170px;background:#102c24;display:grid;place-items:center;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.placeholder{font-size:42px;color:#80dcb6}.info{padding:14px}.category{font-size:11px;color:var(--mint);text-transform:uppercase;letter-spacing:1px;font-weight:800}.name{font-weight:800;margin:7px 0;overflow-wrap:anywhere}.desc{font-size:13px;color:var(--muted);min-height:36px;line-height:1.4}.price{font-size:18px;font-weight:900;color:var(--mint2);margin:12px 0}.card-actions{display:flex;gap:8px}.card-actions button{flex:1;padding:9px 8px;font-size:12px}
+.empty{border:1px dashed var(--line);border-radius:18px;padding:35px;text-align:center;color:var(--muted);grid-column:1/-1}
+.overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.overlay.show{display:flex}.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:#102b23;border:1px solid var(--line);border-radius:23px;padding:21px;box-shadow:0 25px 90px #0009}.modal h2{margin:0 0 16px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-grid .full{grid-column:1/-1}.label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}.form-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px}.preview{width:100%;height:150px;border:1px dashed var(--line);border-radius:14px;display:grid;place-items:center;overflow:hidden;color:var(--muted)}.preview img{width:100%;height:100%;object-fit:contain}
+.cart-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.cart-row small{display:block;color:var(--muted);margin-top:4px}.cart-total{display:flex;justify-content:space-between;font-weight:900;font-size:18px;padding:16px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:35px 0 12px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.wrap{padding:14px}.hero{padding:22px}.hero-mark{font-size:44px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:135px}.info{padding:11px}.name{font-size:14px}.desc{font-size:12px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}@media(max-width:370px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">MINT<span>STORE</span></div>
+  <div class="top-actions">
+    <button class="btn" onclick="openCart()">🛒 Keranjang <b id="cartCount">0</b></button>
+    <button class="btn primary" onclick="openProductForm()">＋ Jual Produk</button>
+  </div>
+</header>
+<section class="hero">
+ <div><h1>Temukan. Jual.<br><span style="color:var(--mint)">Tumbuh bersama.</span></h1><p>Marketplace sederhana untuk memajang produk, mengunggah foto jualan, dan menerima pesanan langsung melalui WhatsApp.</p></div>
+ <div class="hero-mark">✳</div>
+</section>
+<div class="toolbar">
+ <input class="field" id="search" placeholder="Cari produk..." oninput="renderProducts()">
+ <select class="field" id="filter" style="max-width:190px" onchange="renderProducts()"><option value="">Semua kategori</option><option>Game</option><option>Digital</option><option>Fashion</option><option>Elektronik</option><option>Lainnya</option></select>
+</div>
+<div class="section-head"><h2>Produk terbaru</h2><span class="muted" id="productCount">0 produk</span></div>
+<section class="grid" id="products"></section>
+<footer>MintStore • Demo marketplace berbasis HTML • Data tersimpan di browser perangkat ini</footer>
+</div>
+
+<div class="overlay" id="productOverlay" onclick="outsideClose(event,'productOverlay')">
+ <div class="modal">
+  <h2 id="formTitle">Tambah produk</h2>
+  <form id="productForm" onsubmit="saveProduct(event)">
+   <div class="form-grid">
+    <div class="full"><label class="label">Nama produk *</label><input class="field" id="pName" required maxlength="70" placeholder="Contoh: Akun game / Hoodie"></div>
+    <div><label class="label">Harga (Rp) *</label><input class="field" id="pPrice" type="number" min="0" required placeholder="50000"></div>
+    <div><label class="label">Kategori</label><select class="field" id="pCategory"><option>Game</option><option>Digital</option><option>Fashion</option><option>Elektronik</option><option>Lainnya</option></select></div>
+    <div class="full"><label class="label">Deskripsi</label><textarea class="field" id="pDesc" rows="3" maxlength="300" placeholder="Jelaskan kondisi dan detail produk..."></textarea></div>
+    <div class="full"><label class="label">Foto produk</label><input class="field" id="pImage" type="file" accept="image/*" onchange="previewImage(event)"><div class="preview" id="imagePreview">Preview foto produk</div></div>
+   </div>
+   <div class="form-actions"><button type="button" class="btn" onclick="closeModal('productOverlay')">Batal</button><button class="btn primary" type="submit">Simpan produk</button></div>
+  </form>
+ </div>
+</div>
+
+<div class="overlay" id="cartOverlay" onclick="outsideClose(event,'cartOverlay')">
+ <div class="modal">
+  <h2>Keranjang belanja</h2><div id="cartItems"></div>
+  <div class="cart-total"><span>Total</span><span id="cartTotal">Rp0</span></div>
+  <p class="muted">Pesanan akan disiapkan sebagai pesan WhatsApp. Atur nomor WhatsApp toko di bagian script.</p>
+  <div class="form-actions"><button class="btn" onclick="closeModal('cartOverlay')">Tutup</button><button class="btn primary" onclick="checkout()">Pesan via WhatsApp</button></div>
+ </div>
+</div>
+<script>
+const WA_NUMBER = "6281234567890"; // GANTI dengan nomor WhatsApp toko, gunakan kode negara tanpa tanda +
+const KEY = "mintstore_products_v1";
+let products = JSON.parse(localStorage.getItem(KEY) || "[]");
+let cart = [];
+let editingId = null, imageData = "";
+const money = n => "Rp" + Number(n||0).toLocaleString("id-ID");
+function persist(){localStorage.setItem(KEY,JSON.stringify(products))}
+function escapeHTML(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderProducts(){
+ const q=document.getElementById("search").value.toLowerCase(), cat=document.getElementById("filter").value;
+ const list=products.filter(p=>(p.name+" "+p.desc).toLowerCase().includes(q)&&(!cat||p.category===cat));
+ document.getElementById("productCount").textContent=list.length+" produk";
+ document.getElementById("products").innerHTML=list.length?list.map(p=>`
+ <article class="card"><div class="photo">${p.image?`<img src="${p.image}" alt="${escapeHTML(p.name)}">`:'<span class="placeholder">✧</span>'}</div>
+ <div class="info"><div class="category">${escapeHTML(p.category)}</div><div class="name">${escapeHTML(p.name)}</div><div class="desc">${escapeHTML(p.desc||"Tidak ada deskripsi.")}</div><div class="price">${money(p.price)}</div>
+ <div class="card-actions"><button class="btn primary" onclick="addCart('${p.id}')">＋ Keranjang</button><button class="btn" onclick="editProduct('${p.id}')">Edit</button><button class="btn" onclick="deleteProduct('${p.id}')" aria-label="Hapus">✕</button></div></div></article>`).join(""):'<div class="empty">Belum ada produk. Tekan <b>＋ Jual Produk</b> untuk mulai menambahkan jualan.</div>';
+}
+function openProductForm(){editingId=null;imageData="";document.getElementById("productForm").reset();document.getElementById("formTitle").textContent="Tambah produk";document.getElementById("imagePreview").innerHTML="Preview foto produk";document.getElementById("productOverlay").classList.add("show")}
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editingId=id;imageData=p.image||"";document.getElementById("pName").value=p.name;document.getElementById("pPrice").value=p.price;document.getElementById("pCategory").value=p.category;document.getElementById("pDesc").value=p.desc||"";document.getElementById("imagePreview").innerHTML=imageData?`<img src="${imageData}">`:"Preview foto produk";document.getElementById("formTitle").textContent="Edit produk";document.getElementById("productOverlay").classList.add("show")}
+function previewImage(e){const f=e.target.files[0];if(!f)return;if(!f.type.startsWith("image/")){alert("Pilih file gambar.");return}if(f.size>1.5*1024*1024){alert("Ukuran foto maksimal 1,5 MB agar penyimpanan browser tidak cepat penuh.");e.target.value="";return}const r=new FileReader();r.onload=()=>{imageData=r.result;document.getElementById("imagePreview").innerHTML=`<img src="${imageData}">`};r.readAsDataURL(f)}
+function saveProduct(e){e.preventDefault();const item={id:editingId||String(Date.now()),name:document.getElementById("pName").value.trim(),price:Number(document.getElementById("pPrice").value),category:document.getElementById("pCategory").value,desc:document.getElementById("pDesc").value.trim(),image:imageData};if(!item.name||item.price<0)return;if(editingId){products=products.map(p=>p.id===editingId?item:p)}else products.unshift(item);persist();renderProducts();closeModal("productOverlay")}
+function deleteProduct(id){if(confirm("Hapus produk ini?")){products=products.filter(p=>p.id!==id);cart=cart.filter(x=>x.id!==id);persist();renderProducts();updateCartCount()}}
+function addCart(id){const p=products.find(x=>x.id===id);if(!p)return;const old=cart.find(x=>x.id===id);if(old)old.qty++;else cart.push({...p,qty:1});updateCartCount()}
+function updateCartCount(){document.getElementById("cartCount").textContent=cart.reduce((a,b)=>a+b.qty,0)}
+function openCart(){renderCart();document.getElementById("cartOverlay").classList.add("show")}
+function renderCart(){const el=document.getElementById("cartItems");el.innerHTML=cart.length?cart.map(p=>`<div class="cart-row"><div><b>${escapeHTML(p.name)}</b><small>${money(p.price)} × ${p.qty}</small></div><div><b>${money(p.price*p.qty)}</b><br><button class="btn" onclick="changeQty('${p.id}',-1)">−</button> <button class="btn" onclick="changeQty('${p.id}',1)">＋</button></div></div>`).join(""):'<p class="muted">Keranjang masih kosong.</p>';document.getElementById("cartTotal").textContent=money(cart.reduce((a,p)=>a+p.price*p.qty,0))}
+function changeQty(id,n){const p=cart.find(x=>x.id===id);if(!p)return;p.qty+=n;if(p.qty<=0)cart=cart.filter(x=>x.id!==id);updateCartCount();renderCart()}
+function checkout(){if(!cart.length){alert("Keranjang masih kosong.");return}const lines=cart.map(p=>`- ${p.name} x${p.qty} = ${money(p.price*p.qty)}`).join("\n");const total=cart.reduce((a,p)=>a+p.price*p.qty,0);const msg=`Halo, saya mau pesan:\n${lines}\n\nTotal: ${money(total)}`;window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,"_blank")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function outsideClose(e,id){if(e.target.id===id)closeModal(id)}
+renderProducts();updateCartCount();
+</script>
+</body>
+</html>
